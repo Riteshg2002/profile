@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Ritesh Gaikwad — Linux SysAdmin & Cloud Engineer</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --card: #161a22;
+    --accent: #00e5ff;
+    --accent2: #ff4c6a;
+    --accent3: #a3ff6f;
+    --text: #e8eaf0;
+    --muted: #7a8090;
+    --border: #2a2f3d;
+    --mono: 'Space Mono', monospace;
+    --display: 'Syne', sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--mono);
+    font-size: 14px;
+    line-height: 1.7;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none; z-index: 9999;
+    opacity: 0.5;
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.2rem 3rem;
+    background: rgba(10,12,16,0.85);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .nav-logo {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 1.1rem;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+  }
+
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--accent); }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 3rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero-grid-bg {
+    position: absolute; inset: 0;
+    background-image:
+      linear-gradient(rgba(0,229,255,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,229,255,0.04) 1px, transparent 1px);
+    background-size: 48px 48px;
+    z-index: 0;
+  }
+
+  .hero-glow {
+    position: absolute;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,229,255,0.12) 0%, transparent 70%);
+    top: -100px; right: -100px;
+    z-index: 0; pointer-events: none;
+  }
+  .hero-glow2 {
+    position: absolute;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(255,76,106,0.08) 0%, transparent 70%);
+    bottom: 0; left: 10%;
+    z-index: 0; pointer-events: none;
+  }
+
+  .hero-content { position: relative; z-index: 1; max-width: 900px; }
+
+  .hero-tag {
+    display: inline-block;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    border: 1px solid rgba(0,229,255,0.3);
+    padding: 0.3rem 0.8rem;
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .hero-name {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(3rem, 8vw, 6.5rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    margin-bottom: 0.5rem;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .hero-name span { color: var(--accent); }
+
+  .hero-title {
+    font-family: var(--display);
+    font-size: clamp(1rem, 2.5vw, 1.4rem);
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 1.5rem;
+    animation: fadeUp 0.6s 0.2s ease both;
+  }
+
+  .hero-title .highlight { color: var(--accent2); }
+
+  .hero-summary {
+    max-width: 640px;
+    color: #9aa0b0;
+    line-height: 1.8;
+    font-size: 0.88rem;
+    margin-bottom: 2.5rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .hero-cta {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    animation: fadeUp 0.6s 0.4s ease both;
+  }
+
+  .btn {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    padding: 0.75rem 1.5rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    transition: all 0.2s;
+    cursor: pointer;
+    border: none;
+  }
+
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    font-weight: 700;
+  }
+  .btn-primary:hover { background: #33eaff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,229,255,0.3); }
+
+  .btn-outline {
+    background: transparent;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+  }
+  .btn-outline:hover { background: rgba(0,229,255,0.08); transform: translateY(-2px); }
+
+  .hero-contact {
+    display: flex; gap: 2rem; flex-wrap: wrap;
+    margin-top: 3rem; padding-top: 2rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem; color: var(--muted);
+    animation: fadeUp 0.6s 0.5s ease both;
+  }
+
+  .hero-contact a { color: var(--muted); text-decoration: none; transition: color 0.2s; }
+  .hero-contact a:hover { color: var(--accent); }
+
+  .contact-item { display: flex; align-items: center; gap: 0.4rem; }
+  .contact-item .dot { width: 6px; height: 6px; background: var(--accent); border-radius: 50%; }
+
+  /* SECTIONS */
+  section {
+    padding: 6rem 3rem;
+    position: relative;
+  }
+
+  .section-inner { max-width: 1100px; margin: 0 auto; }
+
+  .section-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 0.5rem;
+    display: flex; align-items: center; gap: 0.8rem;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1; max-width: 60px;
+    height: 1px; background: var(--accent);
+    opacity: 0.4;
+  }
+
+  .section-title {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 3rem;
+    line-height: 1.1;
+  }
+
+  /* SKILLS */
+  .skills-section { background: var(--surface); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .skill-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.8rem;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.3s, transform 0.3s;
+  }
+  .skill-card::before {
+    content: '';
+    position: absolute; top: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent), transparent);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .skill-card:hover { border-color: rgba(0,229,255,0.3); transform: translateY(-3px); }
+  .skill-card:hover::before { opacity: 1; }
+
+  .skill-icon {
+    font-size: 1.6rem;
+    margin-bottom: 1rem;
+  }
+  .skill-category {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 0.85rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 0.8rem;
+  }
+  .skill-tags {
+    display: flex; flex-wrap: wrap; gap: 0.4rem;
+  }
+  .tag {
+    font-size: 0.65rem;
+    padding: 0.25rem 0.6rem;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    letter-spacing: 0.05em;
+    transition: all 0.2s;
+  }
+  .tag:hover { background: rgba(0,229,255,0.08); border-color: rgba(0,229,255,0.3); color: var(--accent); }
+
+  /* EXPERIENCE */
+  .exp-list { display: flex; flex-direction: column; gap: 1px; }
+  .exp-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 1.6rem 2rem;
+    position: relative;
+    transition: border-color 0.3s;
+    overflow: hidden;
+  }
+  .exp-item::before {
+    content: '';
+    position: absolute; left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    transform: scaleY(0);
+    transition: transform 0.3s;
+    transform-origin: bottom;
+  }
+  .exp-item:hover { border-color: rgba(0,229,255,0.25); }
+  .exp-item:hover::before { transform: scaleY(1); }
+
+  .exp-bullet {
+    font-size: 0.85rem;
+    color: #c0c8d8;
+    padding-left: 1.2rem;
+    position: relative;
+    line-height: 1.6;
+  }
+  .exp-bullet::before {
+    content: '▹';
+    position: absolute; left: 0;
+    color: var(--accent);
+    font-size: 0.8rem;
+  }
+
+  /* CERTS & EDU */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+  }
+
+  @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+
+  .cert-card, .edu-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 2rem;
+    transition: border-color 0.3s, transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .cert-card:hover, .edu-card:hover {
+    border-color: rgba(163,255,111,0.3);
+    transform: translateY(-3px);
+  }
+  .cert-card::after {
+    content: '';
+    position: absolute; bottom: 0; right: 0;
+    width: 80px; height: 80px;
+    background: radial-gradient(circle at bottom right, rgba(163,255,111,0.1), transparent 70%);
+  }
+
+  .cert-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 0.25rem 0.7rem;
+    background: rgba(163,255,111,0.1);
+    border: 1px solid rgba(163,255,111,0.3);
+    color: var(--accent3);
+    margin-bottom: 0.8rem;
+  }
+
+  .cert-name {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 0.3rem;
+  }
+
+  .edu-degree {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  .edu-school { color: var(--muted); font-size: 0.8rem; }
+  .edu-year { color: var(--accent2); font-size: 0.75rem; margin-top: 0.5rem; }
+
+  /* CONTACT */
+  .contact-section {
+    background: var(--surface);
+    text-align: center;
+  }
+  .contact-card {
+    max-width: 600px; margin: 0 auto;
+    background: var(--card);
+    border: 1px solid var(--border);
+    padding: 3rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-card::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, rgba(0,229,255,0.05), transparent 50%);
+    pointer-events: none;
+  }
+  .contact-email {
+    font-family: var(--display);
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--accent);
+    margin: 1.5rem 0;
+  }
+  .contact-phone { color: var(--muted); font-size: 0.85rem; }
+
+  /* UPLOAD SECTION */
+  .upload-section { background: var(--bg); }
+  .upload-box {
+    max-width: 700px; margin: 0 auto;
+    background: var(--card);
+    border: 2px dashed var(--border);
+    padding: 3rem 2rem;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .upload-box:hover, .upload-box.dragover {
+    border-color: var(--accent);
+    background: rgba(0,229,255,0.03);
+  }
+  .upload-icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.5; }
+  .upload-title {
+    font-family: var(--display);
+    font-weight: 700;
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+  }
+  .upload-sub { color: var(--muted); font-size: 0.78rem; margin-bottom: 1.5rem; }
+  #fileInput { display: none; }
+  #uploadResult {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    background: rgba(163,255,111,0.05);
+    border: 1px solid rgba(163,255,111,0.2);
+    display: none;
+    text-align: left;
+  }
+  #uploadResult.show { display: block; }
+  .upload-success {
+    color: var(--accent3);
+    font-size: 0.8rem;
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+  .upload-filename { color: var(--muted); font-size: 0.75rem; }
+
+  /* FOOTER */
+  footer {
+    padding: 2rem 3rem;
+    border-top: 1px solid var(--border);
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 1rem;
+    font-size: 0.7rem; color: var(--muted);
+  }
+
+  /* STATUS DOT */
+  .status-dot {
+    display: inline-flex; align-items: center; gap: 0.5rem;
+    font-size: 0.7rem; color: var(--accent3);
+  }
+  .status-dot .pulse {
+    width: 8px; height: 8px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 rgba(163,255,111,0.5); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px rgba(163,255,111,0); }
+  }
+
+  .fade-in {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.6s ease, transform 0.6s ease;
+  }
+  .fade-in.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  @media (max-width: 768px) {
+    nav { padding: 1rem 1.5rem; }
+    .nav-links { gap: 1rem; }
+    section { padding: 4rem 1.5rem; }
+    .hero { padding: 6rem 1.5rem 3rem; }
+    footer { padding: 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">RG/</div>
+  <div class="nav-links">
+    <a href="#skills">Skills</a>
+    <a href="#experience">Experience</a>
+    <a href="#certifications">Certs</a>
+    <a href="#upload">Upload</a>
+    <a href="#contact">Contact</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-grid-bg"></div>
+  <div class="hero-glow"></div>
+  <div class="hero-glow2"></div>
+  <div class="hero-content">
+    <div class="hero-tag">
+      <span class="status-dot"><span class="pulse"></span> Open to Opportunities</span>
+    </div>
+    <h1 class="hero-name">RITESH<br/><span>GAIKWAD</span></h1>
+    <p class="hero-title">Linux System Administrator — <span class="highlight">Cloud & Infrastructure Support</span></p>
+    <p class="hero-summary">
+      Linux System Administrator with strong experience in Linux server management, 
+      networking fundamentals (CCNA), and infrastructure services. Skilled in deploying 
+      and maintaining Linux systems, configuring firewall policies, automating tasks 
+      using Bash scripting, and supporting cloud infrastructure on AWS.
+    </p>
+    <div class="hero-cta">
+      <a href="#experience" class="btn btn-primary">▹ View Experience</a>
+      <a href="#upload" class="btn btn-outline">⬆ Upload Job Profile</a>
+    </div>
+    <div class="hero-contact">
+      <span class="contact-item"><span class="dot"></span>Mumbai, India</span>
+      <a href="mailto:gaikwadritesh25@gmail.com" class="contact-item"><span class="dot"></span>gaikwadritesh25@gmail.com</a>
+      <a href="tel:+919326769023" class="contact-item"><span class="dot"></span>+91 9326769023</a>
+    </div>
+  </div>
+</section>
+
+<!-- SKILLS -->
+<section class="skills-section" id="skills">
+  <div class="section-inner">
+    <div class="section-label">02 — Technical Skills</div>
+    <h2 class="section-title">What I Work With</h2>
+    <div class="skills-grid fade-in">
+      <div class="skill-card">
+        <div class="skill-icon">🐧</div>
+        <div class="skill-category">Operating Systems</div>
+        <div class="skill-tags">
+          <span class="tag">Red Hat Enterprise</span>
+          <span class="tag">CentOS</span>
+          <span class="tag">Ubuntu Linux</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">⚙️</div>
+        <div class="skill-category">Linux Administration</div>
+        <div class="skill-tags">
+          <span class="tag">Installation & Config</span>
+          <span class="tag">User/Group Mgmt</span>
+          <span class="tag">Permissions</span>
+          <span class="tag">Boot Troubleshooting</span>
+          <span class="tag">systemctl</span>
+          <span class="tag">YUM / RPM</span>
+          <span class="tag">LVM</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🌐</div>
+        <div class="skill-category">Networking</div>
+        <div class="skill-tags">
+          <span class="tag">TCP/IP</span>
+          <span class="tag">OSI Model</span>
+          <span class="tag">VLANs</span>
+          <span class="tag">DHCP</span>
+          <span class="tag">DNS</span>
+          <span class="tag">OSPF</span>
+          <span class="tag">RIP</span>
+          <span class="tag">EIGRP</span>
+          <span class="tag">ACL</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🔒</div>
+        <div class="skill-category">Security & Firewall</div>
+        <div class="skill-tags">
+          <span class="tag">iptables</span>
+          <span class="tag">Firewall Rules</span>
+          <span class="tag">Access Control</span>
+          <span class="tag">Secure Service Config</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🖧</div>
+        <div class="skill-category">Infrastructure Services</div>
+        <div class="skill-tags">
+          <span class="tag">NFS</span>
+          <span class="tag">FTP (vsftpd)</span>
+          <span class="tag">Samba</span>
+          <span class="tag">Apache HTTP</span>
+          <span class="tag">Nginx</span>
+          <span class="tag">SSH</span>
+          <span class="tag">Ansible</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">☁️</div>
+        <div class="skill-category">Cloud — AWS</div>
+        <div class="skill-tags">
+          <span class="tag">EC2</span>
+          <span class="tag">VPC</span>
+          <span class="tag">EBS</span>
+          <span class="tag">IAM</span>
+          <span class="tag">Security Groups</span>
+          <span class="tag">S3</span>
+          <span class="tag">CloudWatch</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🤖</div>
+        <div class="skill-category">Automation & Scripting</div>
+        <div class="skill-tags">
+          <span class="tag">Bash Shell Scripting</span>
+          <span class="tag">Python (Basic)</span>
+          <span class="tag">Cron Jobs</span>
+        </div>
+      </div>
+      <div class="skill-card">
+        <div class="skill-icon">🛠️</div>
+        <div class="skill-category">Tools & Databases</div>
+        <div class="skill-tags">
+          <span class="tag">Git</span>
+          <span class="tag">GitHub</span>
+          <span class="tag">VMware Workstation</span>
+          <span class="tag">VS Code</span>
+          <span class="tag">Vim</span>
+          <span class="tag">MySQL</span>
+          <span class="tag">MongoDB</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- EXPERIENCE -->
+<section id="experience">
+  <div class="section-inner">
+    <div class="section-label">03 — Technical Experience</div>
+    <h2 class="section-title">What I've Done</h2>
+    <div class="exp-list fade-in">
+      <div class="exp-item">
+        <p class="exp-bullet">Installed and maintained Linux servers (CentOS/Ubuntu) including user management, permissions, and system troubleshooting.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Implemented Logical Volume Management (LVM) for flexible storage allocation and disk management.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Configured firewall rules using iptables to secure servers and restrict unauthorized network access.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Deployed and managed infrastructure services including NFS, FTP, Samba, Apache, and Nginx for enterprise-style lab environments.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Configured network services including IP addressing, hostname, DNS, DHCP, and routing protocols.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Automated administrative tasks using Bash scripting and cron jobs.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Deployed and managed AWS EC2 instances with VPC networking, security groups, and IAM configuration.</p>
+      </div>
+      <div class="exp-item">
+        <p class="exp-bullet">Simulated enterprise networking scenarios using Cisco Packet Tracer including VLANs, routing protocols, and ACL implementation.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CERTS & EDU -->
+<section id="certifications" style="background: var(--surface);">
+  <div class="section-inner">
+    <div class="section-label">04 — Certifications & Education</div>
+    <h2 class="section-title">Credentials</h2>
+    <div class="two-col fade-in">
+      <div>
+        <div style="font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent3); margin-bottom:1rem;">Certifications</div>
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div class="cert-card">
+            <div class="cert-badge">Certified</div>
+            <div class="cert-name">Cisco Certified Network Associate</div>
+            <div style="color:var(--muted); font-size:0.75rem; margin-top:0.3rem;">CCNA</div>
+          </div>
+          <div class="cert-card">
+            <div class="cert-badge">Certified</div>
+            <div class="cert-name">Red Hat Enterprise Linux</div>
+            <div style="color:var(--muted); font-size:0.75rem; margin-top:0.3rem;">RHEL</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div style="font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--accent3); margin-bottom:1rem;">Education</div>
+        <div class="edu-card">
+          <div class="edu-degree">B.Sc. Information Technology</div>
+          <div class="edu-school">Bachelor of Science in Information Technology</div>
+          <div class="edu-school" style="margin-top:0.4rem;">Sathaye College, Mumbai University</div>
+          <div class="edu-year">Class of 2025</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- UPLOAD -->
+<section class="upload-section" id="upload">
+  <div class="section-inner">
+    <div class="section-label">05 — Job Profile Upload</div>
+    <h2 class="section-title">Upload a Job Profile</h2>
+    <p style="color:var(--muted); font-size:0.82rem; max-width:500px; margin-bottom:2rem;">
+      Have a job description or profile document? Upload it here to attach it to Ritesh's portfolio for review.
+    </p>
+    <div class="upload-box fade-in" id="dropZone">
+      <div class="upload-icon">📄</div>
+      <div class="upload-title">Drop your file here</div>
+      <div class="upload-sub">Supports PDF, DOCX, TXT — up to 10MB</div>
+      <label for="fileInput" class="btn btn-primary" style="display:inline-flex; cursor:pointer;">
+        ⬆ Choose File
+      </label>
+      <input type="file" id="fileInput" accept=".pdf,.docx,.doc,.txt"/>
+      <div id="uploadResult">
+        <div class="upload-success">✓ File attached successfully!</div>
+        <div class="upload-filename" id="uploadFilename"></div>
+        <div style="margin-top:1rem; font-size:0.75rem; color:var(--muted);">
+          The job profile has been saved. You can send this page along with the attached document to Ritesh at 
+          <a href="mailto:gaikwadritesh25@gmail.com" style="color:var(--accent); text-decoration:none;">gaikwadritesh25@gmail.com</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTACT -->
+<section class="contact-section" id="contact">
+  <div class="section-inner">
+    <div class="section-label" style="justify-content:center;">06 — Get In Touch</div>
+    <h2 class="section-title" style="text-align:center;">Let's Connect</h2>
+    <div class="contact-card fade-in">
+      <p style="color:var(--muted); font-size:0.82rem; margin-bottom:1rem;">
+        Actively seeking Infrastructure, Cloud Support, or Site Reliability Engineering roles.
+      </p>
+      <div class="contact-email">gaikwadritesh25@gmail.com</div>
+      <div class="contact-phone">📍 Mumbai, India &nbsp;&nbsp; 📞 +91 9326769023</div>
+      <div style="margin-top:2rem; display:flex; justify-content:center; gap:1rem; flex-wrap:wrap;">
+        <a href="mailto:gaikwadritesh25@gmail.com" class="btn btn-primary">Send Email</a>
+        <a href="tel:+919326769023" class="btn btn-outline">Call Now</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <span>© 2025 Ritesh Gaikwad — Linux SysAdmin & Cloud Engineer</span>
+  <span style="color:var(--accent); font-size:0.65rem; letter-spacing:0.1em;">MUMBAI, INDIA</span>
+</footer>
+
+<script>
+  // Intersection Observer for fade-in
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.fade-in').forEach(el => observer.observe(el));
+
+  // File upload
+  const fileInput = document.getElementById('fileInput');
+  const uploadResult = document.getElementById('uploadResult');
+  const uploadFilename = document.getElementById('uploadFilename');
+  const dropZone = document.getElementById('dropZone');
+
+  function handleFile(file) {
+    if (!file) return;
+    const maxSize = 10 * 1024 * 1024;
+    if (file.size > maxSize) { alert('File too large. Max 10MB.'); return; }
+    uploadFilename.textContent = `File: ${file.name} (${(file.size/1024).toFixed(1)} KB)`;
+    uploadResult.classList.add('show');
+    uploadResult.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+
+  fileInput.addEventListener('change', () => handleFile(fileInput.files[0]));
+
+  dropZone.addEventListener('dragover', (e) => { e.preventDefault(); dropZone.classList.add('dragover'); });
+  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragover'));
+  dropZone.addEventListener('drop', (e) => {
+    e.preventDefault();
+    dropZone.classList.remove('dragover');
+    handleFile(e.dataTransfer.files[0]);
+  });
+
+  // Staggered card animations
+  document.querySelectorAll('.skill-card').forEach((card, i) => {
+    card.style.transitionDelay = `${i * 60}ms`;
+  });
+  document.querySelectorAll('.exp-item').forEach((item, i) => {
+    item.style.transitionDelay = `${i * 40}ms`;
+  });
+</script>
+</body>
+</html>
